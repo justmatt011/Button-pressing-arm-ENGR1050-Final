@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final demo | Button-pressing robot arm</title>
+<meta name="description" content="A four-joint arm on a Raspberry Pi Pico that presses lit arcade buttons and checks every press with the button's own switch. ENGR 1050 final project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="index.html">Button-pressing arm</a>
+  <nav aria-label="Pages">
+    <a href="index.html">Overview</a>
+    <a href="components.html">Components</a>
+    <a href="demo.html" aria-current="page">Final demo</a>
+  </nav>
+</header>
+<main>
+<div class="col" style="padding-top:3rem">
+  <h1>Final demo</h1>
+  <p class="lede">The arm playing its three games on its own, with every press confirmed by the button's switch.</p>
+</div>
+
+<div class="wide">
+  <div class="two" style="margin-top:2rem">
+    <figure>
+      <video controls playsinline preload="metadata" src="assets/video/target_practice.mp4"></video>
+      <figcaption>Target practice: random buttons light one at a time, and the arm presses each one (19 s).</figcaption>
+    </figure>
+    <figure>
+      <video controls playsinline preload="metadata" src="assets/video/copycat.mp4"></video>
+      <figcaption>Copycat: a person enters a sequence on the buttons, and the arm plays it back (19 s).</figcaption>
+    </figure>
+    <figure>
+      <video controls playsinline preload="metadata" src="assets/video/simon.mp4"></video>
+      <figcaption>Simon: the LEDs flash a sequence that grows each round, and the arm repeats it (32 s).</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/shell_summary.png" alt="Thonny shell log: Simon rounds of length 2 to 4 with every press a hit, a Stop at length 5, then target practice with 10 of 10 hits and an average of 1205 ms per hit.">
+      <figcaption>The Pico's log from one session. Every Simon press through length 4 hits, Stop ends the game at length 5 and parks the arm, and target practice scores 10/10 with an average of 1205 ms per hit.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="col">
+  <p>The arm plays the games on its own: a button lights, the arm presses it, and the button's switch confirms the press. Success means every lit button gets pressed and confirmed, with no wrong buttons and no misses, and nobody touching the arm.</p>
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li>Plug in USB, then switch on the 6 V servo supply. The Pico sends no servo pulses until it sees the supply, then moves the arm to its park pose.</li>
+    <li>Choose a game with Start: a short press steps through the games, with the game's number blinking on the button LEDs. Hold Start for one second to begin.</li>
+    <li>The game lights a button. The Pico looks up that button's taught hover and press poses (or solves them with Newton's method if that button hasn't been taught).</li>
+    <li>The turntable swings first, then the shoulder, elbow and wrist move together to the hover pose 20 mm above the cap, all with eased ramps.</li>
+    <li>The arm descends smoothly while the Pico reads the switches every 10 ms. The target's click is a hit, any other button is a wrong press, and no click within 8 mm of travel is a miss. Then it lifts back to hover.</li>
+    <li>Each press is logged with its result and time to <code>presses.csv</code> on the Pico. Stop works at every step and parks the arm.</li>
+  </ol>
+
+  <h2>The three games</h2>
+  <table>
+    <thead><tr><th>Game</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Target practice</td><td>Ten random buttons light one at a time, and the arm presses each one. The shell prints the hit rate and the average time per hit.</td></tr>
+      <tr><td>Simon</td><td>The LEDs flash a sequence that grows by one each round, and the arm repeats it. The game ends on a miss or at a length of 8.</td></tr>
+      <tr><td>Copycat</td><td>A person presses up to eight buttons (each lights as it's pressed). After a 3-second pause, the arm plays the same sequence back.</td></tr>
+    </tbody>
+  </table>
+  <pre><code>def mode_simon(ctx):
+    &quot;&quot;&quot;Simon: the LEDs show a growing sequence; the arm repeats it until a miss or the limit.&quot;&quot;&quot;
+    p = ctx[&quot;presser&quot;]
+    rows0 = len(p.log.rows)
+    seq = []
+    ok = True
+    while ok and len(seq) &lt; config.SIMON_MAX:
+        seq.append(pick(p))
+        print(&quot;Simon: length %d&quot; % len(seq))
+        show_sequence(ctx, seq)
+        for b in seq:
+            if p.press(b) != HIT:
+                ok = False
+                break
+    print(&quot;Simon: reached length %d%s&quot; % (len(seq) if ok else len(seq) - 1, &quot;&quot; if ok else &quot; (missed)&quot;))
+    p.log.save(p.log.rows[rows0:])</code></pre>
+<p class="src">From <a href="code/pico/main.py"><code>main.py</code></a>, lines 44 to 59.</p>
+
+  <h2>Results</h2>
+  <table>
+    <thead><tr><th>Measure</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Target practice</td><td>10 of 10 hits (100%), all four buttons used</td></tr>
+      <tr><td>Simon</td><td>Every press hit through length 4. We pressed Stop during length 5 (it wasn't a miss).</td></tr>
+      <tr><td>Time per press</td><td>1205 ms on average from the LED lighting to the confirmed click (fastest 712 ms, slowest 1473 ms)</td></tr>
+      <tr><td>Poses used</td><td>Taught on the arm for all four buttons. The Newton solver is the fallback for an untaught button.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What went wrong, and what we changed</h2>
+  <ul>
+    <li><strong>The model and the arm disagreed.</strong> Calibrating by eye left the solved angles up to 38 degrees off at the wrist. We added a teach mode and use taught poses, keeping the solver as the fallback. The comparison is on the <a href="components.html#kinematics">components page</a>.</li>
+    <li><strong>The arm shook during presses.</strong> We first slowed the moves and added settle pauses, but the real cause was a missing ground wire between the servo power board and the Pico. We found it by holding the arm still and toggling one LED: the arm shook only while the LED was lit. With the wire added, we could raise the speed to about 3 times the original.</li>
+    <li><strong>The arm bounced after fast moves.</strong> Video frame-by-frame showed it ringing about 8 mm at 4 to 5 Hz. Eased ramps and a smooth descent fixed it. The hot-glued shoulder bracket is still the weakest joint.</li>
+    <li><strong>A pause that ignored Stop.</strong> A safety review found that the pause after a turntable swing didn't check the Stop button. It now checks every 10 ms, and a laptop test, which failed on the old code, guards it.</li>
+  </ul>
+
+  <h2 id="code">Code</h2>
+  <p>Everything that runs on the Pico is in <a href="code/pico/">code/pico</a>. It imports only <code>machine</code>, <code>json</code>, <code>math</code>, <code>random</code> and <code>time</code>.</p>
+  <table>
+    <tbody>
+      <tr><td><a href="code/pico/main.py"><code>main.py</code></a></td><td>Game menu and the three games; runs on power-up</td></tr>
+      <tr><td><a href="code/pico/motion.py"><code>motion.py</code></a></td><td>Planning and checking a press, the press log</td></tr>
+      <tr><td><a href="code/pico/ik.py"><code>ik.py</code></a></td><td>Newton's method, closed-form check, forward kinematics</td></tr>
+      <tr><td><a href="code/pico/servos.py"><code>servos.py</code></a></td><td>Calibrated servos and eased, ramped moves</td></tr>
+      <tr><td><a href="code/pico/safety.py"><code>safety.py</code></a></td><td>6 V supply sensing and the Stop button</td></tr>
+      <tr><td><a href="code/pico/panel.py"><code>panel.py</code></a></td><td>Debounced buttons and LEDs</td></tr>
+      <tr><td><a href="code/pico/teach.py"><code>teach.py</code></a></td><td>Keyboard teach mode that records poses</td></tr>
+      <tr><td><a href="code/pico/config.py"><code>config.py</code></a></td><td>Pins, geometry, calibration and every tuning switch</td></tr>
+    </tbody>
+  </table>
+  <details>
+    <summary>How a press is planned (taught poses first)</summary>
+    <pre><code>def plan(self, button):
+    &quot;&quot;&quot;List of descent poses [hover, ..., deepest] and the source (&quot;ik&quot; or &quot;taught&quot;).
+    IK: z* steps of 1 mm from +HOVER down to -PRESS_DEPTH_MM below touch.
+    Taught: interpolate hover -&gt; press in the same number of steps as IK uses for the
+    20 mm hover gap, then continue the same way for the 8 mm depth limit.&quot;&quot;&quot;
+    n_hover = int(round(config.HOVER / config.PRESS_STEP_MM))
+    n_deep = int(round(config.PRESS_DEPTH_MM / config.PRESS_STEP_MM))
+    t = self.taught.get(button)
+    if t is not None and getattr(config, &quot;TAUGHT_FIRST&quot;, False):
+        return self._taught_poses(t, n_hover, n_deep), &quot;taught&quot;   # 12/15d: taught poses win
+    if config.USE_IK:
+        try:
+            self._guess = None
+            poses = []
+            for k in range(n_hover + n_deep + 1):
+                poses.append(self.ik_pose(button, config.HOVER - k * config.PRESS_STEP_MM))
+            return poses, &quot;ik&quot;
+        except ik.Unreachable as e:
+            print(&quot;  IK failed for button %d (%s): using taught angles&quot; % (button, e))
+    if t is None:
+        return None, None
+    return self._taught_poses(t, n_hover, n_deep), &quot;taught&quot;</code></pre>
+<p class="src">From <a href="code/pico/motion.py"><code>motion.py</code></a>, lines 80 to 101.</p>
+  </details>
+</div>
+</main>
+<footer>
+  ENGR 1050 final project, University of Pennsylvania, fall 2026. Three-person team, $72.32 of a $75 budget.
+  All Python for the arm is in <a href="code/pico/">code/pico</a>.
+</footer>
+</body>
+</html>

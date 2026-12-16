@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview | Button-pressing robot arm</title>
+<meta name="description" content="A four-joint arm on a Raspberry Pi Pico that presses lit arcade buttons and checks every press with the button's own switch. ENGR 1050 final project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="index.html">Button-pressing arm</a>
+  <nav aria-label="Pages">
+    <a href="index.html" aria-current="page">Overview</a>
+    <a href="components.html">Components</a>
+    <a href="demo.html">Final demo</a>
+  </nav>
+</header>
+<main>
+<div class="hero">
+  <div class="col">
+    <h1>A robot arm that presses the button that lights up.</h1>
+    <p class="lede">Four servos on a laser-cut acrylic arm, a Raspberry Pi Pico running MicroPython, and four arcade buttons that light up and report every press.</p>
+  </div>
+  <div aria-hidden="true">
+    <div class="panel">
+      <div class="btn red"></div><div class="btn green"></div><div class="btn yellow"></div><div class="btn clear"></div>
+    </div>
+    <p class="panel-caption">The panel, front view: red, green, yellow and clear 30 mm buttons.</p>
+  </div>
+</div>
+
+<div class="wide">
+  <ul class="overview">
+    <li><strong>Goal:</strong> build a four-joint robot arm, run by a Raspberry Pi Pico in Python, that presses whichever of four arcade buttons lights up, checks every press with that button's own switch, and plays three games on it (target practice, Simon and copycat), with Newton's method solving the joint angles.</li>
+    <li><strong>What we achieved:</strong> the arm presses all four buttons with a 100% hit rate in all three games, about 1.2 seconds on average from the button lighting up to the confirmed click (10/10 in target practice). Newton's method solves the angles correctly on paper, but our by-eye servo calibration left it up to 38 degrees off at the wrist, so the final presses use poses taught on the real arm (<a href="components.html#kinematics">details</a>).</li>
+  </ul>
+
+  <div class="facts">
+    <div><strong>4</strong>servo joints</div>
+    <div><strong>10/10</strong>target practice hits</div>
+    <div><strong>1.2 s</strong>average time to a hit</div>
+    <div><strong>36 + 11</strong>laptop tests passing</div>
+    <div><strong>$72.32</strong>spent of $75</div>
+  </div>
+
+  <h2>The arm</h2>
+  <div class="two">
+    <figure>
+      <img src="assets/img/assembly_render.png" alt="Rendering of the assembled arm: base plate, turntable, shoulder post, two links, pusher and the four-button panel.">
+      <figcaption>Design rendering: the base plate (400 by 315 mm) with the turntable, shoulder post, two 110 mm links and the button panel.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/arm_photo.jpg" alt="The finished arm: black acrylic links with servos, a hot glue stick pusher held over the yellow button, and the red, green, yellow and clear buttons on a curved panel.">
+      <figcaption>The finished arm, with the glue-stick pusher above the yellow button.</figcaption>
+    </figure>
+  </div>
+</div>
+</main>
+<footer>
+  ENGR 1050 final project, University of Pennsylvania, fall 2026. Three-person team, $72.32 of a $75 budget.
+  All Python for the arm is in <a href="code/pico/">code/pico</a>.
+</footer>
+</body>
+</html>

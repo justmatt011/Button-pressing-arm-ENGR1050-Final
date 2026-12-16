@@ -1,0 +1,162 @@
+/* Button-pressing arm: site styles (12/15 draft)
+   Palette from the build: acrylic sheet, slate ink, acrylic edge, the four arcade buttons. */
+:root {
+  --paper: #F2F6F5;
+  --ink: #1C2B33;
+  --ink-soft: #4A5C66;
+  --edge: #8FC3BC;
+  --edge-deep: #3E7F77;
+  --red: #E03A3E;
+  --green: #2BA84A;
+  --yellow: #F2B705;
+  --clear: #D5DEE2;
+  --code-bg: #E4ECEB;
+  --measure: 68ch;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 112.5%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--edge-deep); text-underline-offset: 0.2em; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 2px; }
+
+/* ---------- site bar: the three pages as panel buttons, the current one lit */
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: 1rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--edge);
+}
+.bar .home { font-stretch: 125%; font-weight: 700; text-decoration: none; color: var(--ink); }
+.bar nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.bar nav a {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  color: var(--ink); text-decoration: none; font-weight: 500;
+}
+.bar nav a::before {
+  content: ""; width: 0.85rem; height: 0.85rem; border-radius: 50%;
+  background: var(--clear); box-shadow: inset 0 0 0 2px var(--ink-soft);
+}
+.bar nav a[aria-current="page"]::before { background: var(--yellow); box-shadow: 0 0 0 3px rgba(242, 183, 5, 0.35); }
+.bar nav a:hover { text-decoration: underline; }
+
+/* ---------- page column */
+main { padding: 0 clamp(1rem, 4vw, 3rem) 4rem; }
+.col { max-width: var(--measure); }
+.wide { max-width: 1100px; }
+
+h1, h2, h3 { font-stretch: 125%; line-height: 1.1; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 1.75rem; font-weight: 700; margin-top: 3.5rem; }
+h3 { font-size: 1.2rem; font-weight: 700; margin-top: 2rem; }
+p, ul, ol { margin: 0.9rem 0 0; }
+li + li { margin-top: 0.4rem; }
+.lede { font-size: 1.25rem; color: var(--ink-soft); max-width: 52ch; }
+
+/* ---------- hero: the panel, lit once in a Simon sequence */
+.hero { padding: 3.5rem 0 2.5rem; display: grid; gap: 2.5rem; }
+@media (min-width: 900px) { .hero { grid-template-columns: 1.3fr 1fr; align-items: center; } }
+.panel {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(0.6rem, 2vw, 1.2rem);
+  padding: clamp(1rem, 3vw, 1.6rem); border: 2px solid var(--edge);
+  border-radius: 14px; background: rgba(143, 195, 188, 0.12); max-width: 440px;
+}
+.btn {
+  aspect-ratio: 1; border-radius: 50%;
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18), 0 0 0 5px rgba(28, 43, 51, 0.15);
+  opacity: 0.45;
+}
+.btn.red { background: var(--red); }
+.btn.green { background: var(--green); }
+.btn.yellow { background: var(--yellow); }
+.btn.clear { background: var(--clear); }
+.panel-caption { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.6rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn { animation: lit 0.55s ease-out both; }
+  .btn.green { animation-delay: 0.4s; }
+  .btn.yellow { animation-delay: 1.0s; }
+  .btn.red { animation-delay: 1.6s; }
+  .btn.clear { animation-delay: 2.2s; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { opacity: 1; } }
+@keyframes lit {
+  0% { opacity: 0.45; }
+  35% { opacity: 1; box-shadow: inset 0 -6px 0 rgba(0,0,0,0.12), 0 0 0 5px rgba(28,43,51,0.15), 0 0 26px 6px rgba(255,255,255,0.9); }
+  100% { opacity: 1; }
+}
+
+/* ---------- goals / achieved */
+.two { display: grid; gap: 2rem; margin-top: 1rem; }
+@media (min-width: 760px) { .two { grid-template-columns: 1fr 1fr; } }
+.two section { border-top: 3px solid var(--ink); padding-top: 1rem; }
+.two section.done { border-top-color: var(--green); }
+.two h2 { margin-top: 0; font-size: 1.35rem; }
+
+.facts { display: flex; flex-wrap: wrap; gap: 2.5rem; margin-top: 2.5rem; }
+.facts div { font-size: 0.95rem; color: var(--ink-soft); }
+.facts strong { display: block; font-size: 1.7rem; font-stretch: 125%; color: var(--ink); }
+
+/* ---------- component rows: words left, evidence right */
+.row { display: grid; gap: 1.5rem; padding: 2.5rem 0; border-top: 1px solid var(--edge); }
+.row:first-of-type { border-top: 0; }
+@media (min-width: 960px) { .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; } }
+.row h2 { margin-top: 0; }
+.row .media { display: grid; gap: 1rem; align-content: start; }
+
+figure { margin: 0; }
+figure img, figure video { width: 100%; height: auto; display: block; border-radius: 8px; background: #fff; }
+figcaption { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.45rem; }
+
+/* placeholder for the team's own photos and videos: says exactly what to shoot */
+.todo {
+  display: grid; place-items: center; text-align: center;
+  min-height: 210px; padding: 1.5rem; border-radius: 8px;
+  border: 2px dashed var(--edge-deep); background: rgba(143, 195, 188, 0.14);
+  color: var(--edge-deep); font-size: 0.95rem;
+}
+.todo.tall { min-height: 360px; }
+.todo b { display: block; color: var(--ink); margin-bottom: 0.3rem; }
+
+/* ---------- code */
+pre {
+  margin: 1rem 0 0; padding: 1rem 1.1rem; overflow-x: auto;
+  background: var(--code-bg); border-left: 4px solid var(--edge-deep); border-radius: 0 6px 6px 0;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.78rem; line-height: 1.5;
+}
+code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.9em; }
+p code, li code, td code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+details { margin-top: 1rem; }
+summary { cursor: pointer; font-weight: 600; color: var(--edge-deep); }
+.src { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.4rem; }
+
+/* ---------- steps (a real sequence, so numbered) */
+ol.steps { counter-reset: s; list-style: none; padding: 0; }
+ol.steps li { counter-increment: s; position: relative; padding-left: 2.6rem; margin-top: 1rem; }
+ol.steps li::before {
+  content: counter(s); position: absolute; left: 0; top: -0.05rem;
+  width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: var(--paper); font-weight: 700; font-size: 0.9rem;
+}
+
+table { border-collapse: collapse; margin-top: 1rem; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--edge); vertical-align: top; }
+th { font-weight: 700; }
+
+footer {
+  padding: 2rem clamp(1rem, 4vw, 3rem); border-top: 1px solid var(--edge);
+  font-size: 0.85rem; color: var(--ink-soft);
+}
+
+/* overview: exactly the rubric's two bullets */
+ul.overview { max-width: var(--measure); padding-left: 1.2rem; font-size: 1.1rem; margin-top: 1.5rem; }
+ul.overview li + li { margin-top: 0.9rem; }
