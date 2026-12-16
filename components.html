@@ -22,7 +22,7 @@
 <main>
 <div class="col" style="padding-top:3rem">
   <h1>Components</h1>
-  <p class="lede">Each part of the arm, what it does, and evidence that it works on its own.</p>
+  <p class="lede">The parts of the arm, what each one does, and a picture of it working.</p>
 </div>
 
 <div class="wide">
@@ -30,30 +30,25 @@
 <section class="row" id="structure">
   <div>
     <h2>Arm structure</h2>
-    <p>Fifteen parts laser-cut from 1/8 inch acrylic, held together with M3 screws and standoffs. A lazy susan turntable carries the whole arm around a vertical axis. The shoulder sits 90 mm above the base plate, and both links are 110 mm long. The pusher is a hot glue stick whose tip sits about 60 mm from the wrist shaft, so it presses like a finger.</p>
-    <p>The four buttons sit on a raised panel on a 150 mm circle around the turntable, at &minus;45, &minus;15, +15 and +45 degrees from straight ahead. Their caps are 65 mm above the plate (we measured this after raising the panel legs for wire clearance).</p>
-    <p>We tested it by cutting a test strip first to check every hole and pocket size, then fitting each servo and button before final assembly.</p>
+    <p>The arm is made of laser-cut acrylic held together with screws. It sits on a turntable so it can swing left and right, and has a shoulder, an elbow and a wrist. A hot glue stick on the end does the pressing.</p>
+    <p>The four buttons sit on a curved panel in front of the arm.</p>
   </div>
   <div class="media">
     <figure>
-      <img src="assets/img/arm_side.jpg" alt="Side view from behind the arm: the large shoulder servo on its post, the two links, and the curved button panel on standoffs above the base plate.">
-      <figcaption>From the side: the shoulder servo on its post, both links, and the button panel raised on standoffs so the wiring fits underneath.</figcaption>
-    </figure>
-    <figure>
-      <img src="assets/img/arm_photo.jpg" alt="Front view of the arm with the glue-stick pusher held above the yellow button.">
-      <figcaption>From the front: the forearm and pusher holder, with the glue stick lined up over a button.</figcaption>
+      <img src="assets/img/arm_side.jpg" alt="Side view of the arm: the shoulder servo on its post, the two links, and the curved button panel.">
+      <figcaption>The assembled arm and button panel.</figcaption>
     </figure>
   </div>
 </section>
 
 <section class="row" id="servos">
   <div>
-    <h2>Servos and the power board</h2>
-    <p>The base, elbow and wrist each use an MG90S-class metal-gear micro servo. The shoulder carries the most load, so it uses a larger standard servo. The Pico's 3.3 V signals go through an Adafruit NeoPXL8 Friend, which raises them to 5 V so the servos read them reliably.</p>
-    <p>The servos run from a 6 V supply on a soldered power board with filter capacitors, behind a kill switch. A resistor divider feeds the supply voltage to the Pico (pin GP26), and the code sends no servo pulses until it sees the supply on.</p>
-    <p>Every move is ramped: the code steps each joint toward its target every 20 ms, with smooth easing at both ends so the acrylic arm doesn't bounce.</p>
-    <p>We tested each servo alone with <code>tests/test_servo_sweep.py</code>, then calibrated it by commanding pulse widths and measuring the joint angle that each one produced.</p>
-    <pre><code>def _ramp(self, joints, target, speed):
+    <h2>Servos and power board</h2>
+    <p>Four servo motors move the arm: one each for the turntable, shoulder, elbow and wrist. They run on a separate 6 V supply, connected through the soldered board shown here. The capacitors along the bottom smooth out the power.</p>
+    <p>The code moves each servo in small steps every 20 ms, so the arm speeds up and slows down smoothly.</p>
+    <details>
+      <summary>Code: a smooth servo move</summary>
+      <pre><code>def _ramp(self, joints, target, speed):
     &quot;&quot;&quot;Linear interpolation of `joints` to `target` at &lt;= speed deg/s, one step per STEP_MS.&quot;&quot;&quot;
     start = {}
     span = 0.0
@@ -79,19 +74,12 @@
         if wait &gt; 0:
             time.sleep_ms(wait)</code></pre>
 <p class="src">From <a href="code/pico/servos.py"><code>servos.py</code></a>, lines 109 to 133.</p>
+    </details>
   </div>
   <div class="media">
     <figure>
-      <img src="assets/img/power_board_map.png" alt="Hole-by-hole solder map of the servo power board: rails, capacitors, servo headers and transistor drivers.">
-      <figcaption>Solder map we drew for the servo power board (servo headers, rails and capacitors, plus the four LED driver transistors).</figcaption>
-    </figure>
-    <figure>
-      <img src="assets/img/power_board.jpg" alt="The soldered servo power board: five filter capacitors along the bottom rail, four servo headers with their plugs, and the transistor drivers behind them.">
-      <figcaption>The power board as built: five filter capacitors on the 6 V rails, the four servo plugs, and the LED driver transistors behind them.</figcaption>
-    </figure>
-    <figure>
-      <video controls playsinline preload="metadata" src="assets/video/target_practice.mp4"></video>
-      <figcaption>All four servos at work in target practice: the base swings to each button, then the shoulder, elbow and wrist bring the pusher down.</figcaption>
+      <img src="assets/img/power_board.jpg" alt="The soldered servo power board with five capacitors and four servo plugs.">
+      <figcaption>The servo power board: four servo plugs and five capacitors.</figcaption>
     </figure>
   </div>
 </section>
@@ -99,26 +87,24 @@
 <section class="row" id="buttons">
   <div>
     <h2>Buttons and LEDs</h2>
-    <p>Four 30 mm LED arcade buttons. Each switch connects to its own Pico input (GP10 to GP13) with an internal pull-up, so a press reads as low. The code debounces each one for 20 ms.</p>
-    <p>The LEDs draw more current than a Pico pin should supply, so each one is switched by a TIP31C transistor driven from GP16 to GP19. The game lights the target button, and the arm's press is checked by that same button's switch.</p>
-    <p>One lesson: the arm shook whenever an LED was lit. The cause was a missing ground wire between the servo power board and the Pico, so the LED current was flowing back through the servo signal ground. One wire fixed it.</p>
-    <p>We tested it with <code>tests/test_panel.py</code>, which lights each LED in turn and prints which button is pressed.</p>
+    <p>Four arcade buttons, each with a light inside. The Pico turns a button's light on to show which one to press. Each button also has a switch, so the Pico knows when it has been pressed.</p>
   </div>
   <div class="media">
     <figure>
-      <video controls playsinline preload="metadata" src="assets/video/copycat.mp4"></video>
-      <figcaption>The buttons and LEDs in copycat: each button lights as it is pressed by hand, then lights again as the arm presses it.</figcaption>
+      <img src="assets/img/buttons_lit.jpg" alt="The button panel with the clear button lit up blue while the arm is over the red button.">
+      <figcaption>The clear button lit up during a game (a frame from the copycat video).</figcaption>
     </figure>
   </div>
 </section>
 
 <section class="row" id="controller">
   <div>
-    <h2>Controller and safety</h2>
-    <p>A Raspberry Pi Pico H runs everything in MicroPython: kinematics, motion, switch reading and the games. Two buttons on the breadboard kit are the controls. Start picks and runs a game, and Stop aborts any motion at once and parks the arm.</p>
-    <p>Safety is one function that every motion loop calls, on every step: it stops the servo pulses if the 6 V supply drops, and it raises an abort if Stop is pressed. Laptop tests run the real Pico code against simulated hardware and check that Stop and a supply drop end every kind of move within one step.</p>
-    <p>On the arm, we tested it with <code>tests/test_rail.py</code> (the kill switch turns the supply reading on and off) and by pressing Stop in the middle of moves and games.</p>
-    <pre><code>def check(self):
+    <h2>Pico controller and safety</h2>
+    <p>A Raspberry Pi Pico runs all of our Python code. Two buttons on the board are Start (choose and start a game) and Stop (stop the arm at any time).</p>
+    <p>The arm won't move until the Pico sees that the 6 V supply is on. If the supply turns off or Stop is pressed, the arm stops right away.</p>
+    <details>
+      <summary>Code: the safety check that runs on every step</summary>
+      <pre><code>def check(self):
     if not self.rail.update():
         if self.arm is not None:
             self.arm.pwm_off()
@@ -127,24 +113,24 @@
     if self.stop_enabled and self.panel.stop.requested():
         raise Abort()</code></pre>
 <p class="src">From <a href="code/pico/safety.py"><code>safety.py</code></a>, lines 54 to 61.</p>
+    </details>
   </div>
   <div class="media">
     <figure>
-      <img src="assets/img/pico_breadboard.jpg" alt="The Pico H in its breadboard kit carrier with jumper wires, the supply-sensing resistor divider on the breadboard, and the kit buttons used for Start and Stop.">
-      <figcaption>The Pico H in the breadboard kit, with the resistor divider that senses the 6 V supply and the kit buttons K1 (Start) and K2 (Stop).</figcaption>
-    </figure>
-    <figure>
-      <img src="assets/img/shell_summary.png" alt="Thonny shell log including the line STOP: aborting, parking during a Simon game.">
-      <figcaption>Stop working mid-game: the log shows <code>STOP: aborting, parking</code> during Simon, then the menu returning.</figcaption>
+      <img src="assets/img/pico_breadboard.jpg" alt="The Raspberry Pi Pico in its breadboard kit with jumper wires and the Start and Stop buttons.">
+      <figcaption>The Pico on its breadboard, wired to the servos and buttons.</figcaption>
     </figure>
   </div>
 </section>
 
 <section class="row" id="kinematics">
   <div>
-    <h2>Inverse kinematics with Newton's method</h2>
-    <p>To put the eraser on a button, the Pico needs the joint angles that put the wrist at a given reach and height. It solves the two-link equations with Newton's method: start from a guess, compute the position error and the Jacobian, take a step, and repeat until the error is under 0.01 mm. That takes 3 or 4 iterations. Each answer is then checked against the closed-form solution, and rejected if the two disagree.</p>
-    <pre><code>def newton(r, z, guess=config.IK_GUESS, tol=config.IK_TOL_MM, maxit=config.IK_MAX_IT,
+    <h2>Working out the joint angles</h2>
+    <p>To reach a button, the arm needs the right shoulder, elbow and wrist angles. Our code calculates them with Newton's method: it guesses, checks how far off the guess is, and corrects it. It usually gets within 0.01 mm in three or four tries.</p>
+    <p>On the real arm, the calculated angles were off because our servo calibration wasn't exact. So we also added a teach mode: we move the arm over each button by hand from the keyboard and save those angles. The final arm uses the saved angles.</p>
+    <details>
+      <summary>Code: Newton's method</summary>
+      <pre><code>def newton(r, z, guess=config.IK_GUESS, tol=config.IK_TOL_MM, maxit=config.IK_MAX_IT,
            l1=config.L1, l2=config.L2):
     &quot;&quot;&quot;Newton&#x27;s method on F(theta) = 0 (CODE_SPEC section 6).
     guess = (theta2, theta3) in degrees. Returns (theta2, theta3, history, converged);
@@ -177,29 +163,23 @@
         t3 -= (-j21 * f1 + j11 * f2) / det
     return t2 * R2D, t3 * R2D, hist, converged</code></pre>
 <p class="src">From <a href="code/pico/ik.py"><code>ik.py</code></a>, lines 28 to 59.</p>
-    <p>The solver is correct on paper (it matches the closed form to 0.02 degrees), but the real arm disagreed. Our servo calibration was done by eye, so the model came out 7 to 15 degrees off at the elbow and 15 to 38 degrees off at the wrist. We added a teach mode: drive the arm over each button from the keyboard, save the hover and press poses, and play them back. The final arm uses the taught poses, and falls back to the solver for any button that hasn't been taught.</p>
+    </details>
   </div>
   <div class="media">
     <figure>
-      <img src="assets/img/arm_sim.png" alt="Simulation: side view of the arm reaching down to a button cap, and top view of the base plate with the arm aimed at each of the four buttons.">
-      <figcaption>Our Python simulation of the solved poses: side view of one press, and top view of the arm aimed at each button.</figcaption>
-    </figure>
-    <figure>
-      <img src="assets/img/newton_convergence.png" alt="Plot of Newton's method position error falling below 0.01 mm within four iterations.">
-      <figcaption>Newton's method error per iteration for the hover and touch targets.</figcaption>
-    </figure>
-    <figure>
-      <img src="assets/img/ik_vs_taught.png" alt="Bar charts comparing the solver's joint angles with the taught angles for each button and joint.">
-      <figcaption>Solver angles (blue) against taught angles (orange). The base agrees within 2 degrees; the elbow and wrist show the calibration error.</figcaption>
+      <img src="assets/img/arm_sim.png" alt="Simulation of the arm: side view reaching down to a button, and top view aimed at each of the four buttons.">
+      <figcaption>Our simulation of the calculated poses for each button.</figcaption>
     </figure>
   </div>
 </section>
 
 <section class="row" id="press">
   <div>
-    <h2>The press and how it's checked</h2>
-    <p>A press starts at a hover pose 20 mm above the cap. The arm then moves down in one smooth descent, and the code reads the switches every 10 ms. It stops the moment the target button clicks, and counts a different button as a wrong press. If nothing clicks within 8 mm of travel past the cap, it's a miss. A switch that already reads pressed at hover is ignored, so a stuck button can't fake a hit.</p>
-    <pre><code>def _smooth_descend(self, poses, button, stuck):
+    <h2>Pressing and checking</h2>
+    <p>The arm moves above the lit button, then lowers the glue stick until the button clicks. The Pico checks that the right button was pressed and records a hit, a wrong button or a miss.</p>
+    <details>
+      <summary>Code: the press</summary>
+      <pre><code>def _smooth_descend(self, poses, button, stuck):
     &quot;&quot;&quot;One continuous slow move through the descent poses, reading the switches every
     tick; stops the moment a switch closes. (12/15: the 1 mm step-and-pause descent made
     the arm jitter: each step was smaller than the servos respond to, so they lurched.)&quot;&quot;&quot;
@@ -231,11 +211,12 @@
         return WRONG
     return MISS</code></pre>
 <p class="src">From <a href="code/pico/motion.py"><code>motion.py</code></a>, lines 137 to 167.</p>
+    </details>
   </div>
   <div class="media">
     <figure>
-      <video controls playsinline preload="metadata" src="assets/video/simon.mp4"></video>
-      <figcaption>Presses in Simon: each press stops the moment the switch clicks, and the log above shows every one confirmed as a hit with its time.</figcaption>
+      <img src="assets/img/shell_summary.png" alt="Thonny shell log listing each press as a hit with its time, ending with target practice 10 of 10 hits.">
+      <figcaption>The Pico's log: every press is a hit (10/10 in target practice).</figcaption>
     </figure>
   </div>
 </section>
