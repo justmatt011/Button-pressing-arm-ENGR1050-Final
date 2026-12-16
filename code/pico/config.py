@@ -80,7 +80,7 @@ PRESS_DEPTH_MM = 8.0       # depth limit below the touch height
 PRESS_SETTLE_MS = 60       # 12/15g: 60 (was 150; must stay > DEBOUNCE_MS = 20). pause after each descent step before reading the switches (12/15: was 30; slower press lets the servos catch up)
 SMOOTH_PRESS = True        # 12/15: descend in one continuous slow move, reading the switch as it goes. False = old 1 mm step-and-pause
 PRESS_SEGMENT_MS = 25      # 12/15h: 25 = ~0.7 s for the full 28 mm (12/15g: 60, was 120). 12/15: time per 1 mm of descent in the smooth press. Bigger = slower
-LED_DURING_PRESS = True    # 12/15f: back ON (perf-to-Pico ground wire added, no more shaking with the LED lit). 12/15c: False = light the button's LED for LED_SHOW_MS, then keep it OFF while the arm moves/presses (the LED current made the servos shake: ground path, see CLAUDE.md). True = LED on for the whole press (spec behavior; use once the ground wire is fixed)
+LED_DURING_PRESS = True    # 12/15f: back ON (perf-to-Pico ground wire added, no more shaking with the LED lit). 12/15c: False = light the button's LED for LED_SHOW_MS, then keep it OFF while the arm moves/presses (the LED current made the servos shake: ground path). True = LED on for the whole press (spec behavior; use once the ground wire is fixed)
 LED_SHOW_MS = 600          # 12/15c: how long the target LED shows before the arm moves (only when LED_DURING_PRESS = False)
 LOG_FILE = "presses.csv"   # appended after each game (button,result,time_ms,source); None = memory only
 
