@@ -83,7 +83,7 @@
                 break
     print(&quot;Simon: reached length %d%s&quot; % (len(seq) if ok else len(seq) - 1, &quot;&quot; if ok else &quot; (missed)&quot;))
     p.log.save(p.log.rows[rows0:])</code></pre>
-<p class="src">From <a href="code/pico/main.py"><code>main.py</code></a>, lines 44 to 59.</p>
+<p class="src">From <a href="code/pico/main.py"><code>main.py</code></a>, lines 43 to 58.</p>
 
   <h2>Results</h2>
   <table>
@@ -113,15 +113,14 @@
   <details>
     <summary>How a press is planned (taught poses first)</summary>
     <pre><code>def plan(self, button):
-    &quot;&quot;&quot;List of descent poses [hover, ..., deepest] and the source (&quot;ik&quot; or &quot;taught&quot;).
-    IK: z* steps of 1 mm from +HOVER down to -PRESS_DEPTH_MM below touch.
-    Taught: interpolate hover -&gt; press in the same number of steps as IK uses for the
-    20 mm hover gap, then continue the same way for the 8 mm depth limit.&quot;&quot;&quot;
+    &quot;&quot;&quot;The list of poses for one press, from hover down to the deepest allowed, and
+    where they came from (&quot;taught&quot; or &quot;ik&quot;). Taught angles are used when the button has
+    them; otherwise the angles are calculated every 1 mm with inverse kinematics.&quot;&quot;&quot;
     n_hover = int(round(config.HOVER / config.PRESS_STEP_MM))
     n_deep = int(round(config.PRESS_DEPTH_MM / config.PRESS_STEP_MM))
     t = self.taught.get(button)
     if t is not None and getattr(config, &quot;TAUGHT_FIRST&quot;, False):
-        return self._taught_poses(t, n_hover, n_deep), &quot;taught&quot;   # 12/15d: taught poses win
+        return self._taught_poses(t, n_hover, n_deep), &quot;taught&quot;
     if config.USE_IK:
         try:
             self._guess = None
@@ -134,7 +133,7 @@
     if t is None:
         return None, None
     return self._taught_poses(t, n_hover, n_deep), &quot;taught&quot;</code></pre>
-<p class="src">From <a href="code/pico/motion.py"><code>motion.py</code></a>, lines 80 to 101.</p>
+<p class="src">From <a href="code/pico/motion.py"><code>motion.py</code></a>, lines 88 to 108.</p>
   </details>
 </div>
 </main>

@@ -56,7 +56,8 @@
     <details>
       <summary>Code: a smooth servo move</summary>
       <pre><code>def _ramp(self, joints, target, speed):
-    &quot;&quot;&quot;Linear interpolation of `joints` to `target` at &lt;= speed deg/s, one step per STEP_MS.&quot;&quot;&quot;
+    &quot;&quot;&quot;Move `joints` to `target` in small steps every STEP_MS, no faster than `speed`
+    degrees per second, easing in and out.&quot;&quot;&quot;
     start = {}
     span = 0.0
     for j in joints:
@@ -69,10 +70,10 @@
     steps = int(span / (speed * config.STEP_MS / 1000.0)) + 1
     t_next = time.ticks_ms()
     for k in range(1, steps + 1):
-        self.safety.check()                         # Stop + rail, every step
+        self.safety.check()                         # Stop and supply, every step
         f = k / steps
         if getattr(config, &quot;EASE_MOVES&quot;, False):
-            f = f * f * (3 - 2 * f)                 # 12/15: ease in/out so the arm doesn&#x27;t ring when it stops
+            f = f * f * (3 - 2 * f)                 # smoothstep: slow at the start and end
         for j in joints:
             goal = self.servos[j].clamp(target[j])
             self.servos[j].write(start[j] + (goal - start[j]) * f)
@@ -80,7 +81,7 @@
         wait = time.ticks_diff(t_next, time.ticks_ms())
         if wait &gt; 0:
             time.sleep_ms(wait)</code></pre>
-<p class="src">From <a href="code/pico/servos.py"><code>servos.py</code></a>, lines 109 to 133.</p>
+<p class="src">From <a href="code/pico/servos.py"><code>servos.py</code></a>, lines 117 to 142.</p>
     </details>
   </div>
   <div class="media">
@@ -129,6 +130,7 @@
     <details>
       <summary>Code: the safety check that runs on every step</summary>
       <pre><code>def check(self):
+    &quot;&quot;&quot;Raise RailOff if the supply dropped, or Abort if Stop was pressed.&quot;&quot;&quot;
     if not self.rail.update():
         if self.arm is not None:
             self.arm.pwm_off()
@@ -136,7 +138,7 @@
         raise RailOff()
     if self.stop_enabled and self.panel.stop.requested():
         raise Abort()</code></pre>
-<p class="src">From <a href="code/pico/safety.py"><code>safety.py</code></a>, lines 54 to 61.</p>
+<p class="src">From <a href="code/pico/safety.py"><code>safety.py</code></a>, lines 57 to 65.</p>
     </details>
   </div>
   <div class="media">
@@ -155,9 +157,8 @@
     <details>
       <summary>Code: the press</summary>
       <pre><code>def _smooth_descend(self, poses, button, stuck):
-    &quot;&quot;&quot;One continuous slow move through the descent poses, reading the switches every
-    tick; stops the moment a switch closes. (12/15: the 1 mm step-and-pause descent made
-    the arm jitter: each step was smaller than the servos respond to, so they lurched.)&quot;&quot;&quot;
+    &quot;&quot;&quot;Push down in one smooth, slow move through the press poses, reading the switches
+    every 10 ms. Stops as soon as a switch clicks: the right one is a hit, any other is wrong.&quot;&quot;&quot;
     seg_ms = config.PRESS_SEGMENT_MS
     n = len(poses) - 1
     total = n * seg_ms
@@ -165,7 +166,7 @@
     while True:
         self.safety.check()
         el = time.ticks_diff(time.ticks_ms(), t0)
-        x = min(el / seg_ms, n)
+        x = min(el / seg_ms, n)        # how far along the list of poses we are
         k = min(int(x), n - 1)
         f = x - k
         a, b = poses[k], poses[k + 1]
@@ -185,7 +186,7 @@
     if down:
         return WRONG
     return MISS</code></pre>
-<p class="src">From <a href="code/pico/motion.py"><code>motion.py</code></a>, lines 137 to 167.</p>
+<p class="src">From <a href="code/pico/motion.py"><code>motion.py</code></a>, lines 146 to 175.</p>
     </details>
   </div>
   <div class="media">

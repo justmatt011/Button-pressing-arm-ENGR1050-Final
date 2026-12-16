@@ -1,8 +1,6 @@
-# main.py - runs on boot (CODE_SPEC section 12), so the demo works from a phone charger.
-# Short press Start: next mode (its number blinks on LED 1, 2 or 3).
-# Hold Start ~1 s: run the selected mode.   Stop: abort at any time -> park -> menu.
-# Power-up order: plug in USB first, rest the arm near park, then the kill switch.
-# For teach mode instead: stop main.py from Thonny/mpremote (Ctrl-C), then `import teach; teach.run()`.
+# main.py - runs when the Pico powers on: a menu and the three games.
+# Short press Start: next mode (its number blinks on light 1, 2 or 3).
+# Hold Start for 1 s: run the selected mode.   Stop: abort at any time and park.
 import random
 import time
 
@@ -14,7 +12,7 @@ from motion import Presser, HIT
 
 
 def pick(p):
-    """A random button from the ones the games may use (12/15d: taught ones only, see config)."""
+    """A random button from the ones the games may use."""
     bs = p.game_buttons()
     return bs[random.randint(0, len(bs) - 1)]
 
@@ -33,6 +31,7 @@ def mode_target(ctx):
 
 
 def show_sequence(ctx, seq):
+    """Flash the lights of a sequence, one after another."""
     panel, safety = ctx["panel"], ctx["safety"]
     for b in seq:
         panel.led(b, True)
@@ -93,6 +92,7 @@ MODE_FUNCS = (mode_target, mode_simon, mode_copycat)
 
 
 def _sleep(safety, ms):
+    """Pause for ms milliseconds while keeping the safety checks running."""
     t0 = time.ticks_ms()
     while time.ticks_diff(time.ticks_ms(), t0) < ms:
         safety.check()
@@ -108,7 +108,7 @@ def select_mode(ctx, mode):
     lit = False
     while True:
         if not safety.rail.update():
-            ctx["arm"].pwm_off()                # rail dropped while parked in the menu
+            ctx["arm"].pwm_off()                # supply turned off while in the menu
             raise RailOff()
         if panel.stop.requested():              # Stop in the menu: just clear it
             safety.wait_stop_released()
@@ -132,14 +132,15 @@ def select_mode(ctx, mode):
 
 
 def main():
+    """Set everything up, wait for the servo supply, park, then run the menu forever."""
     panel = Panel()
-    panel.all_leds(False)                       # LEDs off, no PWM until the rail is on
+    panel.all_leds(False)                       # lights off; no servo pulses until the supply is on
     safety = Safety(panel)
     arm = Arm(safety)
     ctx = {"panel": panel, "safety": safety, "arm": arm, "presser": Presser(arm, panel, safety)}
     print("Button-pressing arm. USE_IK = %s, D_LAT = %.1f, H_CAP = %.1f" % (config.USE_IK, config.D_LAT, config.H_CAP))
     safety.wait_for_rail()
-    arm.start()                                 # first pulse = park pose
+    arm.start()                                 # first pose is always park
     mode = 0
     while True:
         try:
@@ -150,7 +151,7 @@ def main():
         except Abort:
             print("STOP: aborting, parking")
             panel.all_leds(False)
-            safety.stop_enabled = False         # don't let a held Stop abort the park itself
+            safety.stop_enabled = False         # so a held Stop can't interrupt the park itself
             try:
                 arm.park()
             except RailOff:
@@ -162,7 +163,7 @@ def main():
             panel.all_leds(False)
         if not safety.rail.update():
             safety.wait_for_rail()
-            arm.start()                         # servo positions unknown: first pulse = park
+            arm.start()                         # positions unknown after power loss: park again
 
 
 main()

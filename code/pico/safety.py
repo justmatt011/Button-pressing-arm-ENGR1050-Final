@@ -1,8 +1,7 @@
-# safety.py - 6 V rail sense and the Stop button (CODE_SPEC section 8). Non-negotiable:
-#  1. Rail OFF (GP26 < 1.0 V) -> all servo PWM stopped. ON again only above 1.5 V (hysteresis).
-#  2. No PWM until the rail is ON; the first pulse after power-up is the park pose.
-#  3. Stop (GP15) is checked inside every ramp step: abort, ramp to park, go idle.
-#  5. GP26 and the switch pins are inputs only.
+# safety.py - watches the 6 V servo supply and the Stop button.
+#  - Supply off: all servo pulses stop at once.
+#  - No servo pulses until the supply is on; the first pose is always the park pose.
+#  - Stop is checked during every step of every move: the arm aborts and parks.
 from machine import ADC
 import time
 
@@ -20,6 +19,8 @@ class RailOff(Exception):
 
 
 class Rail:
+    """Reads the 6 V servo supply through GP26 and reports whether it is on."""
+
     def __init__(self):
         self.adc = ADC(config.PIN_RAIL_ADC)
         self.on = False
@@ -30,9 +31,11 @@ class Rail:
         return self.adc.read_u16() * config.ADC_VREF / 65535
 
     def rail_volts(self):
+        """Actual supply voltage (undoes the 3:1 divider)."""
         return self.volts() * config.RAIL_DIVIDER
 
     def update(self):
+        """Turn on above RAIL_ON_V and off below RAIL_OFF_V, so it never flickers in between."""
         v = self.volts()
         if self.on and v < config.RAIL_OFF_V:
             self.on = False
@@ -48,10 +51,11 @@ class Safety:
     def __init__(self, panel, rail=None):
         self.panel = panel
         self.rail = rail or Rail()
-        self.arm = None           # set by servos.Arm so a rail drop can stop its PWM
-        self.stop_enabled = True  # False only while parking after a Stop
+        self.arm = None           # filled in by servos.Arm, so a supply drop can stop its pulses
+        self.stop_enabled = True  # turned off only while parking after a Stop
 
     def check(self):
+        """Raise RailOff if the supply dropped, or Abort if Stop was pressed."""
         if not self.rail.update():
             if self.arm is not None:
                 self.arm.pwm_off()
@@ -61,7 +65,7 @@ class Safety:
             raise Abort()
 
     def wait_for_rail(self, report=True):
-        """Block (servo PWM off) until the rail is ON. Stop is ignored here: nothing moves."""
+        """Wait, with the servos off, until the supply is on."""
         if self.arm is not None:
             self.arm.pwm_off()
         shown = False
@@ -75,6 +79,7 @@ class Safety:
             print("6 V rail ON (%.2f V at GP26, ~%.1f V rail)" % (self.rail.volts(), self.rail.rail_volts()))
 
     def wait_stop_released(self):
+        """Wait until Stop is let go, then clear it."""
         while self.panel.stop.pressed():
             time.sleep_ms(10)
         self.panel.stop.acknowledge()

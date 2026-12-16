@@ -1,16 +1,16 @@
-# teach.py - serial (REPL) jog interface; records hover and press angles per button into
-# taught.json (CODE_SPEC section 11). Build and use this BEFORE trusting IK on hardware.
+# teach.py - teach mode: move the arm by typed commands and save its angles over each button
+# into taught.json.
 #
-# Run from the REPL (Thonny shell or `mpremote`):   import teach; teach.run()
+# Run from the Thonny shell:   import teach; teach.run()
 #
 # Commands (type, then Enter):
 #   b / s / e / w      select base / shoulder / elbow / wrist
 #   + / -              nudge the selected joint +1 / -1 degree
 #   ++ / --            nudge +5 / -5 degrees
 #   = 63.5             move the selected joint to 63.5 degrees
-#   show               print the current angles (and the IK angles for comparison)
+#   show               print the current angles and the saved ones
 #   hover N / press N  record the current angles as the hover / press pose of button N (1..4)
-#   go N               move to the IK hover pose of button N (a starting point for jogging)
+#   go N               move to the calculated hover pose of button N (a starting point)
 #   test N             run the press routine on button N with the taught angles
 #   save               write taught.json        park    ramp to park        q   save and quit
 import json
@@ -27,6 +27,7 @@ NAMES = {"b": "base", "s": "shoulder", "e": "elbow", "w": "wrist"}
 
 
 def _load():
+    """Read taught.json, or start empty."""
     try:
         with open(config.TAUGHT_FILE) as f:
             return json.load(f)
@@ -35,16 +36,19 @@ def _load():
 
 
 def _save(data):
+    """Write taught.json."""
     with open(config.TAUGHT_FILE, "w") as f:
         json.dump(data, f)
     print("saved", config.TAUGHT_FILE)
 
 
 def _fmt(a):
+    """Joint angles as one line of text."""
     return "  ".join("%s %7.2f" % (j, a[j]) for j in config.JOINTS if a[j] is not None)
 
 
 def run(panel=None, safety=None, arm=None):
+    """Read commands from the shell until q. Returns the taught angles."""
     panel = panel or Panel()
     safety = safety or Safety(panel)
     arm = arm or Arm(safety)
