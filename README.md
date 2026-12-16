@@ -8,8 +8,8 @@ GitHub Pages site for the ENGR 1050 final project (due Thu Dec 17). Plain HTML a
 | `components.html` | 2. Demonstration of components: each component, its code, images/videos |
 | `demo.html` | 3. Final demo: how it works, the games, results, lessons, links to all the code |
 | `code/pico/` | Snapshot of the Pico code (CODE_VERSION 2026-12-15h) + `taught.json`. Re-copy from `03 Code/pico/` if the code changes |
-| `assets/img/` | Copies of the render, power-board map and the 3 laptop plots (regenerated 12/15 with the real taught poses and H_CAP 65) |
-| `assets/video/` | Empty: put your clips here |
+| `assets/img/` | Photos of the arm and boards, a frame from the copycat video, the Thonny log, and the two Adafruit servo photos (credited on the page) |
+| `assets/video/` | The three game videos (H.264 MP4, converted from the phone .MOV files) |
 
 ## To finish
 1. Every dashed box on the pages says what photo or video goes there and its file name. Replace the box with
