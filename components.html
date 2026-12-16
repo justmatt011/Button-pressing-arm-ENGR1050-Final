@@ -43,8 +43,12 @@
 
 <section class="row" id="servos">
   <div>
-    <h2>Servos and power board</h2>
-    <p>Four servo motors move the arm: one each for the turntable, shoulder, elbow and wrist. They run on a separate 6 V supply, connected through the board we soldered (shown here). The capacitors along the top smooth out the power, and the four transistors with resistors switch the button lights on and off.</p>
+    <h2>Servos</h2>
+    <p>We used two kinds of servo motor:</p>
+    <ul>
+      <li><strong>Shoulder:</strong> a standard-size, high-torque metal-gear servo (<a href="https://www.adafruit.com/product/1142">Adafruit #1142</a>), because the shoulder lifts the whole arm.</li>
+      <li><strong>Turntable, elbow and wrist:</strong> three smaller MG90S-size metal-gear micro servos (Miuzei MS60), which carry less weight.</li>
+    </ul>
     <p>The code moves each servo in small steps every 20 ms, so the arm speeds up and slows down smoothly.</p>
     <details>
       <summary>Code: a smooth servo move</summary>
@@ -75,6 +79,23 @@
             time.sleep_ms(wait)</code></pre>
 <p class="src">From <a href="code/pico/servos.py"><code>servos.py</code></a>, lines 109 to 133.</p>
     </details>
+  </div>
+  <div class="media">
+    <figure>
+      <img src="assets/img/servo_standard_adafruit.jpg" alt="A standard-size black metal-gear servo with a three-wire cable.">
+      <figcaption>The shoulder servo, Adafruit #1142. Photo: <a href="https://www.adafruit.com/product/1142">Adafruit</a>.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/servo_micro_adafruit.jpg" alt="A small black metal-gear micro servo with a cross-shaped horn and a three-wire cable.">
+      <figcaption>A micro servo the same size as our Miuzei MS60s (Adafruit's MG90D, #1143). Photo: <a href="https://www.adafruit.com/product/1143">Adafruit</a>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="row" id="power">
+  <div>
+    <h2>Power board</h2>
+    <p>The servos run on a separate 6 V supply, connected through the board we soldered (shown here). The capacitors along the top smooth out the power, and the four transistors with resistors switch the button lights on and off.</p>
   </div>
   <div class="media">
     <figure>
