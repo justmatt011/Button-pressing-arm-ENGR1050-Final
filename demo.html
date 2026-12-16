@@ -96,14 +96,6 @@
     </tbody>
   </table>
 
-  <h2>What went wrong, and what we changed</h2>
-  <ul>
-    <li><strong>The model and the arm disagreed.</strong> Calibrating by eye left the solved angles up to 38 degrees off at the wrist. We added a teach mode and use taught poses, keeping the solver as the fallback. The comparison is on the <a href="components.html#kinematics">components page</a>.</li>
-    <li><strong>The arm shook during presses.</strong> We first slowed the moves and added settle pauses, but the real cause was a missing ground wire between the servo power board and the Pico. We found it by holding the arm still and toggling one LED: the arm shook only while the LED was lit. With the wire added, we could raise the speed to about 3 times the original.</li>
-    <li><strong>The arm bounced after fast moves.</strong> Video frame-by-frame showed it ringing about 8 mm at 4 to 5 Hz. Eased ramps and a smooth descent fixed it. The hot-glued shoulder bracket is still the weakest joint.</li>
-    <li><strong>A pause that ignored Stop.</strong> A safety review found that the pause after a turntable swing didn't check the Stop button. It now checks every 10 ms, and a laptop test, which failed on the old code, guards it.</li>
-  </ul>
-
   <h2 id="code">Code</h2>
   <p>Everything that runs on the Pico is in <a href="code/pico/">code/pico</a>. It imports only <code>machine</code>, <code>json</code>, <code>math</code>, <code>random</code> and <code>time</code>.</p>
   <table>
