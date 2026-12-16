@@ -44,12 +44,15 @@
 <section class="row" id="servos">
   <div>
     <h2>Servos</h2>
+    <p>A servo is a small motor with a gearbox and a position sensor built in. Instead of spinning freely, it turns to an angle and holds it there. The Pico tells it which angle with a pulse sent 50 times a second: the length of the pulse, from 0.5 to 2.5 milliseconds, sets the angle.</p>
     <p>We used two kinds of servo motor:</p>
     <ul>
-      <li><strong>Shoulder:</strong> a standard-size, high-torque metal-gear servo (<a href="https://www.adafruit.com/product/1142">Adafruit #1142</a>), because the shoulder lifts the whole arm.</li>
-      <li><strong>Turntable, elbow and wrist:</strong> three smaller MG90S-size metal-gear micro servos (Miuzei MS60), which carry less weight.</li>
+      <li><strong>Shoulder:</strong> a standard-size, high-torque servo with metal gears (<a href="https://www.adafruit.com/product/1142">Adafruit #1142</a>). The shoulder lifts the whole arm, so it needs the strongest motor.</li>
+      <li><strong>Turntable, elbow and wrist:</strong> three smaller MG90S-size micro servos, also with metal gears (Miuzei MS60). These joints carry less weight, and the small size keeps the arm light.</li>
     </ul>
-    <p>The code moves each servo in small steps every 20 ms, so the arm speeds up and slows down smoothly.</p>
+    <p>All four run on the 6 V supply. The Pico's signals pass through a small Adafruit board (NeoPXL8 Friend) that raises them from 3.3 V to 5 V, so the servos read them reliably.</p>
+    <p>We calibrated each servo on the real arm by sending it different pulse lengths and measuring the angle it moved to. Each joint also has limits, so the code never drives the arm into itself or the table.</p>
+    <p>The code moves each servo in small steps every 20 ms, easing in and out, so the arm speeds up and slows down smoothly instead of jerking.</p>
     <details>
       <summary>Code: a smooth servo move</summary>
       <pre><code>def _ramp(self, joints, target, speed):
