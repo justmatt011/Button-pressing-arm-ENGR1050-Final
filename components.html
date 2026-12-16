@@ -123,60 +123,11 @@
   </div>
 </section>
 
-<section class="row" id="kinematics">
-  <div>
-    <h2>Working out the joint angles</h2>
-    <p>To reach a button, the arm needs the right shoulder, elbow and wrist angles. Our code calculates them with Newton's method: it guesses, checks how far off the guess is, and corrects it. It usually gets within 0.01 mm in three or four tries.</p>
-    <p>On the real arm, the calculated angles were off because our servo calibration wasn't exact. So we also added a teach mode: we move the arm over each button by hand from the keyboard and save those angles. The final arm uses the saved angles.</p>
-    <details>
-      <summary>Code: Newton's method</summary>
-      <pre><code>def newton(r, z, guess=config.IK_GUESS, tol=config.IK_TOL_MM, maxit=config.IK_MAX_IT,
-           l1=config.L1, l2=config.L2):
-    &quot;&quot;&quot;Newton&#x27;s method on F(theta) = 0 (CODE_SPEC section 6).
-    guess = (theta2, theta3) in degrees. Returns (theta2, theta3, history, converged);
-    history = residual |F| in mm at every evaluation, so len(history) is the iteration
-    count used in the CODE_SPEC test-vector table.&quot;&quot;&quot;
-    t2 = guess[0] * D2R
-    t3 = guess[1] * D2R
-    hist = []
-    converged = False
-    for _ in range(maxit):
-        c2 = math.cos(t2)
-        s2 = math.sin(t2)
-        c23 = math.cos(t2 + t3)
-        s23 = math.sin(t2 + t3)
-        f1 = l1 * c2 + l2 * c23 - r
-        f2 = l1 * s2 + l2 * s23 - z
-        res = math.sqrt(f1 * f1 + f2 * f2)
-        hist.append(res)
-        if res &lt; tol:
-            converged = True
-            break
-        j11 = -l1 * s2 - l2 * s23
-        j12 = -l2 * s23
-        j21 = l1 * c2 + l2 * c23
-        j22 = l2 * c23
-        det = j11 * j22 - j12 * j21
-        if abs(det) &lt; 1e-9:          # arm straight or folded: Jacobian singular
-            break
-        t2 -= (j22 * f1 - j12 * f2) / det
-        t3 -= (-j21 * f1 + j11 * f2) / det
-    return t2 * R2D, t3 * R2D, hist, converged</code></pre>
-<p class="src">From <a href="code/pico/ik.py"><code>ik.py</code></a>, lines 28 to 59.</p>
-    </details>
-  </div>
-  <div class="media">
-    <figure>
-      <img src="assets/img/arm_sim.png" alt="Simulation of the arm: side view reaching down to a button, and top view aimed at each of the four buttons.">
-      <figcaption>Our simulation of the calculated poses for each button.</figcaption>
-    </figure>
-  </div>
-</section>
-
 <section class="row" id="press">
   <div>
     <h2>Pressing and checking</h2>
     <p>The arm moves above the lit button, then lowers the glue stick until the button clicks. The Pico checks that the right button was pressed and records a hit, a wrong button or a miss.</p>
+    <p>The angles for each button were taught by moving the arm over it and saving the position. The code also includes Newton's method to calculate the angles on its own, as a backup for a button that hasn't been taught yet and for future modes.</p>
     <details>
       <summary>Code: the press</summary>
       <pre><code>def _smooth_descend(self, poses, button, stuck):
