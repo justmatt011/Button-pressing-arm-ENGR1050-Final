@@ -39,7 +39,10 @@
       <img src="assets/img/arm_side.jpg" alt="Side view from behind the arm: the large shoulder servo on its post, the two links, and the curved button panel on standoffs above the base plate.">
       <figcaption>From the side: the shoulder servo on its post, both links, and the button panel raised on standoffs so the wiring fits underneath.</figcaption>
     </figure>
-    <div class="todo"><div><b>Photos: from sheet to arm</b>A short sequence: the laser cutting, all 15 parts laid out, and the assembled arm. <code>assets/img/parts.jpg</code></div></div>
+    <figure>
+      <img src="assets/img/arm_photo.jpg" alt="Front view of the arm with the glue-stick pusher held above the yellow button.">
+      <figcaption>From the front: the forearm and pusher holder, with the glue stick lined up over a button.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -82,7 +85,14 @@
       <img src="assets/img/power_board_map.png" alt="Hole-by-hole solder map of the servo power board: rails, capacitors, servo headers and transistor drivers.">
       <figcaption>Solder map we drew for the servo power board (servo headers, rails and capacitors, plus the four LED driver transistors).</figcaption>
     </figure>
-    <div class="todo"><div><b>Video: one servo sweeping, then the calibration</b>The base turning slowly from one end of its range to the other (5 to 10 s). Save as <code>assets/video/servo_sweep.mp4</code>.</div></div>
+    <figure>
+      <img src="assets/img/power_board.jpg" alt="The soldered servo power board: five filter capacitors along the bottom rail, four servo headers with their plugs, and the transistor drivers behind them.">
+      <figcaption>The power board as built: five filter capacitors on the 6 V rails, the four servo plugs, and the LED driver transistors behind them.</figcaption>
+    </figure>
+    <figure>
+      <video controls playsinline preload="metadata" src="assets/video/target_practice.mp4"></video>
+      <figcaption>All four servos at work in target practice: the base swings to each button, then the shoulder, elbow and wrist bring the pusher down.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -95,7 +105,10 @@
     <p>We tested it with <code>tests/test_panel.py</code>, which lights each LED in turn and prints which button is pressed.</p>
   </div>
   <div class="media">
-    <div class="todo"><div><b>Photos or video: the panel test</b>Each LED lighting in turn, then pressing each button by hand (<code>tests/test_panel.py</code>), with the Thonny shell visible. <code>assets/video/panel_test.mp4</code></div></div>
+    <figure>
+      <video controls playsinline preload="metadata" src="assets/video/copycat.mp4"></video>
+      <figcaption>The buttons and LEDs in copycat: each button lights as it is pressed by hand, then lights again as the arm presses it.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -116,7 +129,14 @@
 <p class="src">From <a href="code/pico/safety.py"><code>safety.py</code></a>, lines 54 to 61.</p>
   </div>
   <div class="media">
-    <div class="todo"><div><b>Video: the Stop button</b>Start a game, press Stop mid-press, and show the arm parking. <code>assets/video/stop.mp4</code></div></div>
+    <figure>
+      <img src="assets/img/pico_breadboard.jpg" alt="The Pico H in its breadboard kit carrier with jumper wires, the supply-sensing resistor divider on the breadboard, and the kit buttons used for Start and Stop.">
+      <figcaption>The Pico H in the breadboard kit, with the resistor divider that senses the 6 V supply and the kit buttons K1 (Start) and K2 (Stop).</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/img/shell_summary.png" alt="Thonny shell log including the line STOP: aborting, parking during a Simon game.">
+      <figcaption>Stop working mid-game: the log shows <code>STOP: aborting, parking</code> during Simon, then the menu returning.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -213,7 +233,10 @@
 <p class="src">From <a href="code/pico/motion.py"><code>motion.py</code></a>, lines 137 to 167.</p>
   </div>
   <div class="media">
-    <div class="todo"><div><b>Video: one press, slowed down</b>Close-up of the eraser tip coming down on one button and lifting off, with the LED lit. Slow-motion if your phone has it. <code>assets/video/one_press.mp4</code></div></div>
+    <figure>
+      <video controls playsinline preload="metadata" src="assets/video/simon.mp4"></video>
+      <figcaption>Presses in Simon: each press stops the moment the switch clicks, and the log above shows every one confirmed as a hit with its time.</figcaption>
+    </figure>
   </div>
 </section>
 
