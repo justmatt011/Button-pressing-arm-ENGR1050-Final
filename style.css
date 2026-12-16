@@ -163,3 +163,6 @@ ul.overview li + li { margin-top: 0.9rem; }
 
 /* team names under the overview headline */
 .byline { font-weight: 600; margin-top: 1.1rem; }
+
+/* AI-use note at the bottom of the overview */
+.ai-note { margin-top: 3rem; font-size: 0.9rem; color: var(--ink-soft); }
